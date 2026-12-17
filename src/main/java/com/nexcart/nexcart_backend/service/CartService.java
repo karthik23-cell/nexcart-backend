@@ -6,8 +6,11 @@ import com.nexcart.nexcart_backend.entity.User;
 import com.nexcart.nexcart_backend.repository.CartRepository;
 import com.nexcart.nexcart_backend.repository.ProductRepository;
 import com.nexcart.nexcart_backend.repository.UserRepo;
-import org.springframework.stereotype.Service;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -40,5 +43,29 @@ public class CartService {
                 cartRepository.save(newCart);
             }
         }
+    }
+
+    public List<Cart> getUserCart(Long userId) {
+        return cartRepository.findByUser_Id(userId);
+    }
+
+    public void updateCartQuantity(Long cartId, Long userId, Integer quantity) {
+
+        Cart cart = cartRepository.findByCartIdAndUser_Id(cartId, userId)
+                .orElseThrow(() -> new RuntimeException("Cart item not found"));
+
+        cart.setQuantity(quantity);
+
+        cartRepository.save(cart);
+    }
+
+    @Transactional
+    public void removeFromCart(Long cartId, Long userId) {
+        cartRepository.deleteByCartIdAndUser_Id(cartId, userId);
+    }
+
+    @Transactional
+    public void clearCart(Long userId) {
+        cartRepository.deleteByUser_Id(userId);
     }
 }
