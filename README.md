@@ -41,6 +41,50 @@ The application uses Spring Security and JSON Web Tokens (JWT) to secure endpoin
 - MySQL integration using Spring Data JPA and Hibernate.
 - Entity relationships between users, carts, and products.
 
+
+## API Endpoints
+
+Base URL: `http://localhost:8080`
+
+### 1. Authentication APIs
+
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/api/auth/register` | Register a new user | Not required |
+| POST | `/api/auth/login` | Authenticate user and generate JWT | Not required |
+
+### 2. Product APIs
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/api/products/add` | Add a new product | ADMIN |
+| GET | `/api/products` | Retrieve all products | Public/Authenticated, based on security configuration |
+| GET | `/api/products/{id}` | Retrieve product by ID | Public/Authenticated, based on security configuration |
+| GET | `/api/products/search?keyword={keyword}` | Search products by keyword | Public/Authenticated, based on security configuration |
+| GET | `/api/products/category/{category}` | Retrieve products by category | Public/Authenticated, based on security configuration |
+| PUT | `/api/products/{id}` | Update product details | ADMIN |
+| DELETE | `/api/products/{id}` | Delete a product | ADMIN |
+
+### 3. Cart APIs
+
+All cart endpoints require authentication. The authenticated user's identity is obtained from the JWT.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/cart/add?productId={productId}` | Add a product to the cart |
+| GET | `/api/cart/view` | Retrieve the authenticated user's cart |
+| PUT | `/api/cart/update?cartId={cartId}&quantity={quantity}` | Update cart item quantity |
+| DELETE | `/api/cart/remove?cartId={cartId}` | Remove an item from the cart |
+| DELETE | `/api/cart/clear` | Clear the authenticated user's cart |
+
+### Authentication Header
+
+For secured endpoints, include the JWT in the request header:
+
+`Authorization: Bearer <your_jwt_token>`
+
+**Note:** Product endpoint access depends on the application's Spring Security configuration. ADMIN-only operations are protected using `@PreAuthorize`.
+
 ## Security Implementation
 
 NexCart uses Spring Security with JWT-based authentication.
